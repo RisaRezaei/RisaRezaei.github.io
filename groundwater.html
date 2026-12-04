@@ -9,120 +9,117 @@
 <meta property="og:title" content="Brine Well Siting: a small groundwater study">
 <meta property="og:description" content="Pumping test, capture zones by particle tracking and contaminant breakthrough, in Python.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/fx.css">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,500&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/orbit/orbit.css?v=20261128d">
 <style>
-:root{--bg:#070b14;--bg2:#0a101c;--card:#111a2b;--line:#1e2a40;--ink:#e7edf7;--muted:#8d9bb3;--accent:#4fd1c5;--accent2:#60a5fa}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:20}
-header .back{font-size:14px;color:var(--muted)}
-header .tag{font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--accent2)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-.intro{padding:34px 0 8px}
-.kicker{font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.intro h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0 10px}
-.intro p{color:var(--muted);max-width:720px;margin:0}
-section{padding:18px 0}
-.panel{background:rgba(17,26,43,.75);border:1px solid var(--line);border-radius:16px;padding:16px}
-.facts{margin:0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 13.5px/1.9 "JetBrains Mono",ui-monospace,monospace;color:#c3cddd}
-.facts b{font-weight:600;color:var(--accent)}
-.facts em{font-style:normal;font-weight:600;color:#e0a43a}
-.facts i{font-style:normal;color:var(--muted);margin:0 12px}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-.sh h2{font-size:20px}
-.sh span{font:500 12.5px "JetBrains Mono",monospace;color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 2px 10px;font-size:13px;color:#c3cddd}
-.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px;border-radius:2px}
+/* Brine Well Siting in the Orbit design of the homepage: same navigation, section word, tiles and buttons */
+.gw-top{padding:128px 0 40px}
+.gw-top .about-grid{align-items:end}
+.gw-top .bio p.first{margin-top:24px}
+.gw-acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.vrow b small{font:600 22px/1 "Chakra Petch",sans-serif;margin-left:6px;color:var(--sub)}
+.gw-sec{padding:70px 0 0}
+.gw-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.gw-h h3{font:600 clamp(26px,2.4vw,36px)/1.1 "Chakra Petch",sans-serif;margin:0}
+.gw-h span{font:500 13px "JetBrains Mono",monospace;color:var(--muted)}
+.gw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.gw-tile{background:var(--blk);padding:22px 22px 20px;position:relative}
+.gw-tile:nth-child(2){background:var(--blk2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 14px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:7px}
 .legend i.dash{border-top-style:dashed;border-top-width:2px;width:24px}
 .legend i.dot{width:9px;height:9px;border:0;border-radius:50%}
-.legend i.dia{width:8px;height:8px;border:0;transform:rotate(45deg);margin:0 8px 0 2px}
-.maps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.map h4{font:600 14px Inter,sans-serif;margin:0 2px 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.map h4 span{font:600 12px "JetBrains Mono",monospace}
-.map h4 .bad{color:#f0b54a}.map h4 .good{color:var(--accent)}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.legend i.dia{width:8px;height:8px;border:0;transform:rotate(45deg);margin:0 9px 0 2px}
+.map h4{font:600 15px Inter,sans-serif;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.map h4 span{font:600 12.5px "JetBrains Mono",monospace}
+.map h4 .bad{color:#f0b54a}.map h4 .good{color:var(--teal)}
 .chart{position:relative}
 .chart svg,.map svg{display:block;width:100%;height:auto}
-.ttl{font:600 14px Inter,sans-serif;margin:0 2px 6px}
+.ttl{font:600 18px/1.25 "Chakra Petch",sans-serif;margin:0 2px 8px}
+.chart .legend{font-size:13px}
 .tick text,.axl{font:500 11px "JetBrains Mono",monospace;fill:var(--muted)}
-.axl{fill:#c3cddd}
-.reflab{font:500 11px "JetBrains Mono",monospace;fill:#c3cddd}
-.tip{position:absolute;z-index:5;pointer-events:none;background:rgba(7,11,20,.96);border:1px solid rgba(96,165,250,.4);border-radius:10px;
-  padding:7px 10px;font-size:13px;line-height:1.45;opacity:0;transition:opacity .12s;white-space:nowrap}
+.axl{fill:var(--sub)}
+.reflab{font:500 11px "JetBrains Mono",monospace;fill:var(--sub)}
+.tip{position:absolute;z-index:5;pointer-events:none;background:rgba(5,8,15,.96);border:1px solid rgba(79,209,197,.4);padding:7px 10px;font-size:13px;line-height:1.45;opacity:0;transition:opacity .12s;white-space:nowrap}
 .tip.on{opacity:1}
 .tip .h{font:600 12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:2px}
 .tip .r{display:flex;align-items:center;gap:7px}
-.tip .r i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.tip .r i{width:10px;height:3px;display:inline-block}
 .tip .r span{color:var(--muted)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:rgba(79,209,197,.1);color:var(--accent);font-weight:500}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04121a;font-weight:600;font-size:14px}
-.btn:hover{text-decoration:none;opacity:.92}
-footer{padding:30px 0 50px;text-align:center;font-size:14px}
-.fx-cur .chart svg,.fx-cur .map svg{cursor:crosshair!important}
-.no-fx-cursor .fx-dot,.no-fx-cursor .fx-ring,.no-fx-cursor .fx-read,.no-fx-cursor .fx-ret{opacity:0!important}
-@media (max-width:900px){.maps,.charts{grid-template-columns:1fr}}
+.gw-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.gw-tags span{font:500 12px/1 "JetBrains Mono",monospace;color:var(--sub);border:1px solid rgba(141,165,205,.32);padding:8px 12px}
+.gw-end{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:46px 0 0}
+.gw-foot{margin-top:110px;border-top:1px solid var(--line2);position:relative;z-index:1}
+.gw-foot .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;font:400 14px/1 Inter,sans-serif;color:var(--muted)}
+.gw-foot a{color:var(--teal);font-weight:700}
+@media (max-width:1100px){.gw-top .about-grid{grid-template-columns:1fr;gap:40px}}
+@media (max-width:900px){.gw-grid{grid-template-columns:1fr}.nav ul{display:none}}
 </style>
 </head>
 <body>
-<header>
-  <a class="back" href="index.html#projects">← Parisa Abbasalizadehrezaei</a>
-  <span class="tag">GROUNDWATER · CASE STUDY</span>
-</header>
-
-<main class="wrap">
-  <div class="intro">
-    <div class="kicker">Groundwater · Python · Fictional site</div>
-    <h1>Brine Well Siting</h1>
-    <p>Where can a desalination plant inject its brine without contaminating a town's supply well?</p>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="nav show" id="nav">
+  <div class="wrap">
+    <a class="name" href="index.html"><img class="av" src="assets/orbit/parisa-square.jpg" alt="" width="34" height="34">Parisa Abbasalizadehrezaei</a>
+    <ul>
+      <li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a class="on" href="index.html#projects">Projects</a></li><li><a href="index.html#code">Code</a></li>
+      <li><a href="index.html#publications">Publications</a></li><li><a href="index.html#experience">Experience</a></li><li><a href="index.html#education">Education</a></li><li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a class="pill" href="https://www.linkedin.com/in/risarezaei" target="_blank" rel="noopener">LinkedIn ↗</a>
   </div>
-
-  <section>
-    <p class="facts">T = <b>605 m²/day</b><i>·</i>plant's plan: <em>100% of the brine</em> reaches the town well, salty tap water in <em>50 days</em><i>·</i>safe: <b>1.2 km down-gradient</b></p>
-  </section>
-
-  <section>
-    <div class="panel">
-      <div class="sh"><h2>Where does the brine go?</h2><span>particle tracking</span></div>
+</header>
+<main>
+  <section class="sec gw-top"><div class="wrap">
+    <div class="sec-word" aria-hidden="true">Groundwater</div>
+    <div class="about-grid">
+      <div class="bio">
+        <h2 class="big">Brine Well Siting.</h2>
+        <p class="first">Where can a desalination plant inject its brine without contaminating a town's supply well? A fictional site, worked through in Python.</p>
+        <div class="gw-acts"><a class="pill" href="https://github.com/RisaRezaei/wellfield" target="_blank" rel="noopener">Code on GitHub ↗</a><a class="pill" href="index.html#projects">All projects</a></div>
+      </div>
+      <div class="vitals" aria-label="Key numbers">
+        <div class="vrow"><b>605<small>m²/day</small></b><span>Transmissivity, from a Theis fit to the pumping test</span></div>
+        <div class="vrow"><b>100%</b><span>of the brine reaches the town well in the plant's plan</span></div>
+        <div class="vrow"><b>50<small>days</small></b><span>until the town's water passes 1 g/L of salt</span></div>
+        <div class="vrow"><b>1.2<small>km</small></b><span>down-gradient: where the brine well is safe</span></div>
+      </div>
+    </div>
+  </div></section>
+  <div class="wrap">
+    <section class="gw-sec">
+      <div class="gw-h"><h3>Where does the brine go?</h3><span>particle tracking</span></div>
       <div class="legend">
         <span><i style="border-color:#c98500"></i>Brine</span>
         <span><i style="border-color:#3987e5"></i>Water drawn into the town well</span>
         <span><i style="border-color:rgba(141,165,205,.6)"></i>Regional flow</span>
         <span><i class="dia" style="background:#1fa396"></i>Stagnation point</span>
       </div>
-      <div class="maps">
-        <div class="map"><h4>Plant's plan · 200 m up-gradient<span class="bad" id="mAh"></span></h4><div id="mA"></div></div>
-        <div class="map"><h4>Safe option · 1.2 km down-gradient<span class="good" id="mBh"></span></h4><div id="mB"></div></div>
+      <div class="gw-grid">
+        <div class="gw-tile map"><h4>Plant's plan: 200 m up-gradient<span class="bad" id="mAh"></span></h4><div id="mA"></div></div>
+        <div class="gw-tile map"><h4>Safe option: 1.2 km down-gradient<span class="good" id="mBh"></span></h4><div id="mB"></div></div>
       </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="charts">
-      <div class="panel chart" id="c1"></div>
-      <div class="panel chart" id="c2"></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="panel foot">
-      <div class="tags"><span>Theis</span><span>Cooper–Jacob</span><span>Well superposition</span><span>Particle tracking</span><span>Ogata–Banks</span><span>Crank–Nicolson</span><span>NumPy · SciPy</span></div>
-      <a class="btn" href="https://github.com/RisaRezaei/wellfield" target="_blank" rel="noopener">Code on GitHub
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-    </div>
-  </section>
+    </section>
+    <section class="gw-sec">
+      <div class="gw-h"><h3>What the town well sees</h3><span>analytical solutions, checked numerically</span></div>
+      <div class="gw-grid">
+        <div class="gw-tile chart" id="c1"></div>
+        <div class="gw-tile chart" id="c2"></div>
+      </div>
+    </section>
+    <div class="gw-end"><div class="gw-tags"><span>Theis</span><span>Cooper–Jacob</span><span>Well superposition</span><span>Particle tracking</span><span>Ogata–Banks</span><span>Crank–Nicolson</span><span>NumPy, SciPy</span></div></div>
+  </div>
 </main>
-
-<footer><a href="index.html#projects">← Back to all projects</a></footer>
-
+<div class="gw-foot"><div class="wrap"><span>© 2026 Parisa Abbasalizadehrezaei</span><a href="index.html">Back to orbit ↑</a></div></div>
+<script>
+(function(){var cv=document.getElementById('stars');if(!cv)return;var seed=11;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  function draw(){var d=Math.min(window.devicePixelRatio||1,2),w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);seed=11;
+    for(var i=0;i<Math.round(w*h/2600);i++){c.fillStyle='rgba(200,220,255,'+(.55*rnd())+')';var s=rnd()<.93?1:1.8;c.fillRect(rnd()*w,rnd()*h,s,s)}}
+  draw();addEventListener('resize',draw)})();
+</script>
 <script>
 fetch('assets/data/brine-case.json').then(function(r){return r.json()}).then(function(D){
 'use strict';
-var COL={brine:'#c98500',fresh:'#3987e5',teal:'#1fa396',grid:'rgba(141,165,205,.10)',axis:'rgba(141,165,205,.38)',ink2:'#c3cddd',muted:'#8d9bb3',surf:'#111a2b'};
+var COL={brine:'#c98500',fresh:'#3987e5',teal:'#1fa396',grid:'rgba(141,165,205,.10)',axis:'rgba(141,165,205,.38)',ink2:'#c3cddd',muted:'#8d9bb3',surf:'#0b1726'};
 var NS='http://www.w3.org/2000/svg';
 function E(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)if(attrs[k]!=null)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
 function $(id){return document.getElementById(id)}
@@ -187,8 +184,8 @@ function flowMap(host,mp){
   var x0=mp.xlim[0],x1=mp.xlim[1],y0=mp.ylim[0],y1=mp.ylim[1],W=Math.round(Math.max(320,Math.min(560,host.clientWidth||560))),H=W*(y1-y0)/(x1-x0);
   var sx=function(v){return (v-x0)/(x1-x0)*W},sy=function(v){return (y1-v)/(y1-y0)*H};
   var svg=E('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Streamline map: '+host.previousElementSibling.textContent},host);
-  E('rect',{x:0,y:0,width:W,height:H,fill:'rgba(57,135,229,.05)',stroke:COL.axis,rx:8},svg);
-  E('defs',{},svg).innerHTML='<clipPath id="clip'+host.id+'"><rect width="'+W+'" height="'+H+'" rx="8"/></clipPath><marker id="ga'+host.id+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c3cddd"/></marker>';
+  E('rect',{x:0,y:0,width:W,height:H,fill:'rgba(57,135,229,.05)',stroke:COL.axis},svg);
+  E('defs',{},svg).innerHTML='<clipPath id="clip'+host.id+'"><rect width="'+W+'" height="'+H+'"/></clipPath><marker id="ga'+host.id+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c3cddd"/></marker>';
   var lay=E('g',{'clip-path':'url(#clip'+host.id+')'},svg);
   function lines(set,stroke,w,op){var g=E('g',{fill:'none',stroke:stroke,'stroke-width':w,opacity:op},lay);
     set.forEach(function(p){if(p.length<2)return;var d='';p.forEach(function(q,i){d+=(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)});E('path',{d:d},g)})}
@@ -213,7 +210,7 @@ document.querySelectorAll('.chart,.map').forEach(function(el){
   el.addEventListener('pointerleave',function(){document.body.classList.remove('no-fx-cursor')})});
 
 var HT=D.headtime,bands=[];for(var k=0;k<HT.events.length;k+=2)bands.push([HT.events[k][0],HT.events[k+1][0]]);
-lineChart($('c1'),{title:'Head–time at the town well · '+HT.on_days+' days on, then rest',
+lineChart($('c1'),{title:'Head–time at the town well: '+HT.on_days+' days on, then rest',
   x:{d:[0,1095],label:'Time (days)',ticks:[0,180,365,545,730,910,1095],ticksNarrow:[0,365,730,1095],tip:function(v){return 'Day '+fmt(v)}},
   y:{d:[14,20.6],label:'Head (m)',ticks:[14,15,16,17,18,19,20],tip:function(v){return v.toFixed(2)+' m'}},
   refs:[{y:18,label:''}],
@@ -230,7 +227,7 @@ var CR=D.crtr,cols={'1':COL.fresh,'10':COL.brine,'100':COL.teal},ser=[],fills=[]
   ser.push({name:lab+' · fixed step',color:cols[pe],data:CR[pe].step});
   ser.push({name:lab+' · continuous',color:cols[pe],dash:true,data:CR[pe].cont});
 });
-lineChart($('c2'),{title:'tR – CR diagram · breakthrough at the town well',
+lineChart($('c2'),{title:'tR–CR diagram: breakthrough at the town well',
   x:{d:[0,6],label:'tR = v·t / L',ticks:[0,1,2,3,4,5,6],tip:function(v){return 'tR = '+v.toFixed(2)}},
   y:{d:[-0.03,1.06],label:'CR = C / C₀',ticks:[0,0.2,0.4,0.6,0.8,1],tip:function(v){return v.toFixed(3)}},
   refs:[{y:0,label:''},{y:1,label:''}],
@@ -240,6 +237,5 @@ lineChart($('c2'),{title:'tR – CR diagram · breakthrough at the town well',
 
 });
 </script>
-<script src="assets/fx.js" data-fx="page" defer></script>
 </body>
 </html>

@@ -26,6 +26,9 @@ exclude:
   - orbit-test.js
   - youtube-videos.yml
   - youtube_videos.py
+  - preview-groundwater.html
+  - preview-home.html
+  - assets/orbit/orbit-preview.js
   # archived working files
   - assets/data/gsw-lake-trends.csv
   - assets/data/gsw-lake-trends_1.csv

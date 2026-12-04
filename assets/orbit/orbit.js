@@ -109,21 +109,50 @@ function heroGeom(w,h){if(mobile()){var Rm=Math.min(w*.5,h*.23);return {cx:w*.5,
   var R=Math.min(w*.35,h*.62);return {cx:w*.806,cy:h*.61,R:R}}
 function orbGeom(g){return {cx:g.cx,cy:g.cy,rx:g.R*1.25,ry:g.R*.366,rot:-.35}}
 function orbPt(o,a){var c=Math.cos(o.rot),s=Math.sin(o.rot),x=o.rx*Math.cos(a),y=o.ry*Math.sin(a);return [o.cx+x*c-y*s,o.cy+x*s+y*c]}
-var heroLon=38;
+var heroLon=38,heroLat=24,autoLon=0,dragLon=0,dragLat=0,spinV=0,tiltV=0,held=false,lastT=-1,pLon=38,pLat=24,WFADE=.9,WMOVED=false;
 function drawHero(t){var f=fit(gcv),c=f.c,g=heroGeom(f.w,f.h),o=orbGeom(g);c.clearRect(0,0,f.w,f.h);
-  heroLon=38-(reduce?0:3.4*t);
+  /* the slow turn pauses while someone holds the globe; after a flick it keeps turning and slows down */
+  var dt=lastT<0?0:Math.min(.1,t-lastT);lastT=t;if(!held&&!reduce)autoLon-=3.4*dt;
+  if(!held&&(spinV||tiltV)){dragLon+=spinV*dt;dragLat=clamp(dragLat+tiltV*dt,-84,46);var dk=Math.exp(-2.4*dt);spinV*=dk;tiltV*=dk;if(Math.abs(spinV)<.3)spinV=0;if(Math.abs(tiltV)<.3)tiltV=0}
+  heroLon=38+autoLon+dragLon;heroLat=24+dragLat;
+  /* while it turns fast the old wind trail fades quicker, so the streaks don't smear */
+  var mv=Math.abs(heroLon-pLon)+Math.abs(heroLat-pLat);pLon=heroLon;pLat=heroLat;WMOVED=mv>1e-6;WFADE=.9*clamp(1-Math.max(0,mv-.15)/1.5,.3,1);
   c.save();c.translate(o.cx,o.cy);c.rotate(o.rot);c.setLineDash([5,9]);c.lineDashOffset=-t*18;c.strokeStyle='rgba(96,165,250,'+(.4*clamp((t-.2)/1))+')';c.lineWidth=1.2;c.beginPath();c.ellipse(0,0,o.rx,o.ry,0,0,7);c.stroke();c.restore();
   var sat=K.length&&!mobile()&&sy<K[1].s&&hist.length;
   if(GLH&&GLH.lost()){GLH.cv.remove();GLH.fg.remove();GLH=null}
-  if(GLH){globeBase(c,g.cx,g.cy,g.R);GLH.frame(f.w,f.h,g.cx,g.cy,g.R,heroLon);
+  if(GLH){globeBase(c,g.cx,g.cy,g.R);GLH.frame(f.w,f.h,g.cx,g.cy,g.R,heroLon,heroLat);
     /* the satellite is drawn on a canvas above the streaks, so it still passes in front of them and behind the headline */
     var ff=fit(GLH.fg),fc=ff.c;if(GLH.fg._on){fc.clearRect(0,0,ff.w,ff.h);GLH.fg._on=false}
     if(sat){var hp0=pg(hero);fc.save();fc.translate(-hp0.x,-hp0.y);drawTrail(fc);var s0=hist[0];if(s0[2]>.01)satIcon(fc,s0[0],s0[1],13,s0[2]);fc.restore();GLH.fg._on=true}
     return}
-  globe(c,f.w,f.h,g.cx,g.cy,g.R,{lon0:heroLon,dim:.95},t);
-  drawWind(c,f.w,f.h,g.cx,g.cy,g.R,24,heroLon)
+  globe(c,f.w,f.h,g.cx,g.cy,g.R,{lon0:heroLon,lat0:heroLat,dim:.95},t);
+  drawWind(c,f.w,f.h,g.cx,g.cy,g.R,heroLat,heroLon)
   /* in the hero phase the satellite lives on this canvas, so it passes behind the headline and buttons */
   if(sat){var hp=pg(hero);c.save();c.translate(-hp.x,-hp.y);drawTrail(c);var h0=hist[0];if(h0[2]>.01)satIcon(c,h0[0],h0[1],13,h0[2]);c.restore()}}
+/* ---------------- turning the hero globe by hand ----------------
+   Press on the globe and drag: sideways spins it, up and down tilts it. A flick keeps it turning for a moment.
+   On phones a sideways swipe turns it and an up-down swipe still scrolls the page (touch-action: pan-y).
+   Links and buttons over the globe keep working; text under it is not selected while dragging. */
+(function(){if(!hero||!gcv)return;var pid=null,lx=0,ly=0,lt=0,over=false;
+  hero.style.touchAction='pan-y pinch-zoom';
+  function geo(){var r=gcv.getBoundingClientRect(),g=heroGeom(r.width,r.height);g.l=r.left;g.t=r.top;return g}
+  function onDisk(e,g){var dx=e.clientX-g.l-g.cx,dy=e.clientY-g.t-g.cy;return dx*dx+dy*dy<=g.R*g.R}
+  function onUI(e){return e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,label,iframe')}
+  function cur(v){if(over!==v){over=v;hero.style.cursor=v?'grab':''}}
+  hero.addEventListener('pointerdown',function(e){if(pid!==null||onUI(e)||(e.pointerType==='mouse'&&e.button!==0))return;var g=geo();if(!onDisk(e,g))return;
+    pid=e.pointerId;held=true;spinV=tiltV=0;lx=e.clientX;ly=e.clientY;lt=e.timeStamp;try{hero.setPointerCapture(pid)}catch(_){}
+    hero.style.cursor='grabbing';hero.style.userSelect='none';if(e.pointerType==='mouse')e.preventDefault()});
+  hero.addEventListener('pointermove',function(e){
+    if(e.pointerId!==pid){if(pid===null&&e.pointerType==='mouse')cur(!onUI(e)&&onDisk(e,geo()));return}
+    var g=geo(),s=90/g.R,dx=e.clientX-lx,dy=e.clientY-ly,dt=Math.max(8,e.timeStamp-lt);   /* a drag the length of the radius turns it 90 degrees */
+    dragLon-=dx*s;dragLat=clamp(dragLat+dy*s,-84,46);
+    spinV=.6*spinV+.4*(-dx*s/dt*1000);tiltV=.6*tiltV+.4*(dy*s/dt*1000);lx=e.clientX;ly=e.clientY;lt=e.timeStamp});
+  function end(e){if(e.pointerId!==pid)return;pid=null;held=false;hero.style.userSelect='';over=false;hero.style.cursor='';
+    if(reduce||e.type==='pointercancel'||e.timeStamp-lt>90){spinV=tiltV=0}
+    spinV=clamp(spinV,-400,400);tiltV=clamp(tiltV,-200,200)}
+  hero.addEventListener('pointerup',end);hero.addEventListener('pointercancel',end);
+  hero.addEventListener('pointerleave',function(e){if(pid===null&&e.pointerType==='mouse')cur(false)})})();
+
 /* ---------------- wind flow on the hero globe ----------------
    wind.png holds an illustrative wind field (R = eastward, G = northward, 1 degree grid), not observed data.
    Until it loads the globe shows only its land dots. */
@@ -160,13 +189,13 @@ function drawWind(c,w,h,cx,cy,R,la0,lo0){if(!WIND)return;var k=c.canvas._k||DPR,
   if(X1<=X0||Y1<=Y0)return;var key=bx.concat(k).join();
   /* streaks stay within 1.05 R (shadows within R + 3 px), so no round clip is needed when the trail is copied in */
   function put(){c.drawImage(wtr,X0/k,Y0/k,(X1-X0)/k,(Y1-Y0)/k)}
-  if(reduce&&wDone&&WB===key){put();return}wDone=true;
+  if(reduce&&wDone&&WB===key&&!WMOVED){put();return}wDone=true;
   if(WB!==key){var old=null;if(WB&&WG&&wtr.width&&wtr.height){old=document.createElement('canvas');old.width=wtr.width;old.height=wtr.height;old.getContext('2d').drawImage(wtr,0,0)}
     WB=key;wtr.width=X1-X0;wtr.height=Y1-Y0;
     /* after a resize the streaks already drawn are carried over onto the globe's new place and size, so nothing starts over */
     if(old){var q=wtr.getContext('2d'),sc=R/WG[2];q.setTransform(k,0,0,k,-X0,-Y0);q.translate(cx,cy);q.scale(sc,sc);q.translate(-WG[0],-WG[1]);q.drawImage(old,WG[3]/WG[5],WG[4]/WG[5],old.width/WG[5],old.height/WG[5]);q.setTransform(1,0,0,1,0,0)}}
   WG=[cx,cy,R,X0,Y0,k];var t=wtr.getContext('2d');
-  t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='destination-in';t.fillStyle='rgba(0,0,0,'+(reduce?0:.9)+')';t.fillRect(0,0,wtr.width,wtr.height);t.globalCompositeOperation='source-over';t.setTransform(k,0,0,k,-X0,-Y0);
+  t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='destination-in';t.fillStyle='rgba(0,0,0,'+(reduce?0:WFADE)+')';t.fillRect(0,0,wtr.width,wtr.height);t.globalCompositeOperation='source-over';t.setTransform(k,0,0,k,-X0,-Y0);
   windSim(cx,cy,R,la0,lo0);var shadow=WS,paths=WP;
   var lw=Math.max(1,R/400);
   t.lineCap='square';t.strokeStyle='rgba(0,4,10,.32)';t.lineWidth=lw*1.3;t.beginPath();for(var m=0;m<shadow.length;m+=4){t.moveTo(shadow[m],shadow[m+1]);t.lineTo(shadow[m+2],shadow[m+3])}t.stroke();t.lineCap='round';
@@ -228,7 +257,7 @@ var GLH=(function(){
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return {t:t,f:f}}
     function rect(src,r,w,h,f){gl.useProgram(PQ.p);gl.bindVertexArray(vq);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform1i(PQ.u.u_t,0);gl.uniform1f(PQ.u.u_f,f);gl.uniform4f(PQ.u.u_r,r[0],r[1],r[2],r[3]);gl.uniform2f(PQ.u.u_res,w,h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-    function frame(w,h,cx,cy,R,lo0){var k=gcv._k||DPR,W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    function frame(w,h,cx,cy,R,lo0,la0){var k=gcv._k||DPR,W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
       if(WIND){var bx=windBox(w,h,cx,cy,R,k),X0=bx[0],Y0=bx[1],TW=bx[2]-X0,TH=bx[3]-Y0;
         if(TW>0&&TH>0){var ky=bx.concat(k).join();
           if(ky!==key){var nt=[tex(TW,TH),tex(TW,TH)];
@@ -239,19 +268,19 @@ var GLH=(function(){
               T.forEach(function(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)})}
             T=nt;A=0;key=ky;wdone=false}
           G=[cx,cy,R,X0,Y0,k,TW,TH];
-          if(!(reduce&&wdone)){wdone=true;windSim(cx/1,cy/1,R,24,lo0);
+          if(!(reduce&&wdone&&!WMOVED)){wdone=true;windSim(cx/1,cy/1,R,la0,lo0);
             var lw=Math.max(1,R/400)*k,n=WS.length/4,j,m,o=0;for(j=0;j<12;j++)n+=WP[j].length/4;if(buf.length<n*10)buf=new Float32Array(Math.ceil(n*1.3)*10);
             function put(a,hw,cap,c){for(var i=0;i<a.length;i+=4){buf[o]=a[i]*k-X0;buf[o+1]=a[i+1]*k-Y0;buf[o+2]=a[i+2]*k-X0;buf[o+3]=a[i+3]*k-Y0;buf[o+4]=hw;buf[o+5]=cap;buf[o+6]=c[0];buf[o+7]=c[1];buf[o+8]=c[2];buf[o+9]=c[3];o+=10}}
             put(WS,lw*1.3/2,1,[0,4/255*.32,10/255*.32,.32]);
             for(j=0;j<12;j++){if(!WP[j].length)continue;var cc=WCOLN[(j/3)|0],al=cc[3]*WGA[j%3];put(WP[j],lw*WLW[j%3]/2,0,[cc[0]/255*al,cc[1]/255*al,cc[2]/255*al,al])}
             /* fade the old trail into the other buffer, then draw this frame's segments on top */
-            var B=1-A;gl.bindFramebuffer(gl.FRAMEBUFFER,T[B].f);gl.viewport(0,0,TW,TH);gl.disable(gl.BLEND);rect(T[A].t,[0,0,TW,TH],TW,TH,reduce?0:.9);
+            var B=1-A;gl.bindFramebuffer(gl.FRAMEBUFFER,T[B].f);gl.viewport(0,0,TW,TH);gl.disable(gl.BLEND);rect(T[A].t,[0,0,TW,TH],TW,TH,reduce?0:WFADE);
             if(o){gl.enable(gl.BLEND);gl.useProgram(PS.p);gl.uniform2f(PS.u.u_res,TW,TH);gl.bindVertexArray(vs);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,o),gl.STREAM_DRAW);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o/10)}
             A=B}}}
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);
       if(LAND){if(!nd){var L2=LAND.length>>1,tr=new Float32Array(L2*4);for(var i=0;i<L2;i++){var f2=LAND[2*i]*D,l2=LAND[2*i+1]*D;tr[4*i]=Math.cos(f2);tr[4*i+1]=Math.sin(f2);tr[4*i+2]=Math.cos(l2);tr[4*i+3]=Math.sin(l2)}
           gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,tr,gl.STATIC_DRAW);nd=L2}
-        var f0=24*D,l0=lo0*D;gl.useProgram(PD.p);gl.uniform4f(PD.u.u_rot,Math.cos(f0),Math.sin(f0),Math.cos(l0),Math.sin(l0));gl.uniform3f(PD.u.u_g,cx*k,cy*k,R*k);gl.uniform2f(PD.u.u_res,W,H);
+        var f0=la0*D,l0=lo0*D;gl.useProgram(PD.p);gl.uniform4f(PD.u.u_rot,Math.cos(f0),Math.sin(f0),Math.cos(l0),Math.sin(l0));gl.uniform3f(PD.u.u_g,cx*k,cy*k,R*k);gl.uniform2f(PD.u.u_res,W,H);
         gl.uniform1f(PD.u.u_ds,Math.max(1.1,R/380)*k);gl.uniform1f(PD.u.u_dim,.95);gl.bindVertexArray(vd);gl.drawArrays(gl.POINTS,0,nd)}
       if(WIND&&T)rect(T[A].t,[G[3],G[4],G[6],G[7]],W,H,1);
       gl.bindVertexArray(null)}
@@ -482,7 +511,7 @@ function quality(){var n=performance.now();if(reduce||!visible.hero||document.hi
   var m=sum/QT.length;QT.length=0;if(m<24||QL>=2)return;QL++;
   QW=QL===1?.6:.45}
 function loop(){var t=now();SC=scrollY!==lastSY||DIRTY||t-lastSC>.3;if(SC)lastSC=t;lastSY=scrollY;DIRTY=false;quality();frameWords();
-  if(visible.hero){drawHero(t);if(t-lastHud>.2){lastHud=t;var lon=((-heroLon%360)+540)%360-180;var hud=$('#hud');if(hud)hud.innerHTML='EO-SAT · nadir scan &nbsp; LAT 24.00 &nbsp;LON '+(-lon).toFixed(2)}}
+  if(visible.hero){drawHero(t);if(t-lastHud>.2){lastHud=t;var lon=((-heroLon%360)+540)%360-180;var hud=$('#hud');if(hud)hud.innerHTML='EO-SAT · nadir scan &nbsp; LAT '+heroLat.toFixed(2)+' &nbsp;LON '+(-lon).toFixed(2)}}
   if(visible.const)drawConst(t-(constT<0?t:constT));
   if(visible.lens)drawLens();
   if(visible.orb)orbs.forEach(function(o){drawOrb(o,t)});
