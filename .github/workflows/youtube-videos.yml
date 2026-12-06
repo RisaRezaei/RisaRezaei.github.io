@@ -55,6 +55,8 @@ jobs:
               'RGWDGXYPWnY': ['How much water did your lake lose?', 'Any lake, one click, with GSW Lake Explorer', 142],
               'bDhEnSg61W8': ['Three days of rain — Iran’s floods and a record El Niño', 'Floods across Iran, 6–8 November 2026', 137],
               'rBgaC2yz1hw': ['A wetland being dug out — 15 years of satellite images', 'Kiakalayeh wetland, Langarud', 63],
+              'WuIQjioDGNg': ['Decision Trees Explained Simply', 'Machine Learning for Satellite Images (Part 1 of 3)', 159],
+              'uxEp6CAjNRc': ['Random Forest Explained Simply', 'Machine Learning for Satellite Images (Part 2 of 3)', 209],
           }
           UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
           PERSIAN = re.compile('[؀-ۿ]')
