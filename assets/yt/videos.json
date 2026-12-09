@@ -1,7 +1,14 @@
 {
  "channel": "UCygxEgOUNR5GjXVA-mn8eaA",
- "checked": "2026-12-06T12:55:54Z",
+ "checked": "2026-12-09T14:52:15Z",
  "videos": [
+  {
+   "id": "8x9jE1cGbZ8",
+   "title": "K-Means Explained Simply",
+   "sub": "Machine Learning for Satellite Images (Part 3 of 3)",
+   "published": "2026-12-09T14:44:41+00:00",
+   "len": 204
+  },
   {
    "id": "uxEp6CAjNRc",
    "title": "Random Forest Explained Simply",
