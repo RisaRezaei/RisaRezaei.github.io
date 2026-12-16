@@ -157,7 +157,7 @@ function drawHero(t){var f=fit(gcv),c=f.c,g=heroGeom(f.w,f.h),o=orbGeom(g);c.cle
    wind.png holds an illustrative wind field (R = eastward, G = northward, 1 degree grid), not observed data.
    Until it loads the globe shows only its land dots. */
 var WIND=null,WRAW='assets/orbit/';
-(function(){var bust='?v=1';
+(function(){var bust='?v=2';
   fetch(WRAW+'wind.json'+bust).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(m){var im=new Image();im.crossOrigin='anonymous';
     im.onload=function(){var cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;var cx=cv.getContext('2d');cx.drawImage(im,0,0);var d=cx.getImageData(0,0,m.w,m.h).data,n=m.w*m.h,u=new Float32Array(n),v=new Float32Array(n);
       for(var i=0;i<n;i++){u[i]=d[4*i]/255*2*m.lim-m.lim;v[i]=d[4*i+1]/255*2*m.lim-m.lim}WIND={m:m,u:u,v:v}};im.src=WRAW+'wind.png'+bust}).catch(function(){})})();
@@ -570,7 +570,7 @@ fetch('https://api.github.com/users/RisaRezaei').then(function(r){return r.ok?r.
 /* ---------------- boot ---------------- */
 function refresh(){stars();$$('.pcard canvas').forEach(schem);$$('canvas[data-cover]').forEach(cover);layout()}
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(refresh,120)});
-fetch('assets/orbit/land.json').then(function(r){return r.json()}).then(function(d){var a=new Float32Array(d.length*2);d.forEach(function(p,i){a[2*i]=p[0];a[2*i+1]=p[1]});LAND=a}).catch(function(){});
+fetch('assets/orbit/land.json?v=2').then(function(r){return r.json()}).then(function(d){var a=new Float32Array(d.length*2);d.forEach(function(p,i){a[2*i]=p[0];a[2*i+1]=p[1]});LAND=a}).catch(function(){});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){refresh();setTimeout(layout,600);addEventListener('load',layout)});
 requestAnimationFrame(function(){requestAnimationFrame(function(){$('.hero h1').classList.add('in')})});
 $$('.bar2').forEach(function(b){var s=+b.dataset.s,e=+b.dataset.e;b.style.left=((s-2021)/6*100)+'%';b.style.width=((e-s)/6*100)+'%'});
