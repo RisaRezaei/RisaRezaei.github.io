@@ -32,8 +32,9 @@ NOTES = {
 }
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 PERSIAN = re.compile('[؀-ۿ]')
-# never shown on the site: the ArcGIS Pro course, i.e. any video whose title mentions ArcGIS
-SKIP = re.compile('arcgis', re.I)
+# never shown on the site: the ArcGIS Pro course (any video whose title mentions ArcGIS) and the channel trailer
+SKIP = re.compile('arcgis|channel trailer', re.I)
+SKIP_IDS = {'8TpNoZsDTYs'}   # Watch the Planet Change from Space (channel trailer)
 
 
 def get(url, data=None, headers=None):
@@ -129,7 +130,7 @@ def main():
     for e in root.findall('a:entry', NS):
         vid = e.findtext('yt:videoId', '', NS).strip()
         link = (e.find('a:link', NS).get('href', '') if e.find('a:link', NS) is not None else '')
-        if not vid or '/shorts/' in link:
+        if not vid or '/shorts/' in link or vid in SKIP_IDS:
             continue
         title = e.findtext('a:title', '', NS).strip()
         if SKIP.search(title):
@@ -151,7 +152,7 @@ def main():
     seen = {v['id'] for v in vids}
     oldest = min((e.findtext('a:published', '', NS).strip() for e in root.findall('a:entry', NS)), default='')
     for v in old.get('videos', []):
-        if v.get('id') not in seen and oldest and v.get('published', '') < oldest and not SKIP.search(v.get('title', '') + ' ' + v.get('sub', '')):
+        if v.get('id') not in seen and v.get('id') not in SKIP_IDS and oldest and v.get('published', '') < oldest and not SKIP.search(v.get('title', '') + ' ' + v.get('sub', '')):
             vids.append(v)
     vids.sort(key=lambda v: v['published'], reverse=True)
     vids = vids[:MAX]
