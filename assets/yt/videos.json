@@ -1,7 +1,21 @@
 {
  "channel": "UCygxEgOUNR5GjXVA-mn8eaA",
- "checked": "2026-12-16T18:37:27Z",
+ "checked": "2026-12-18T20:29:05Z",
  "videos": [
+  {
+   "id": "8TpNoZsDTYs",
+   "title": "Watch the Planet Change from Space",
+   "sub": "Earth from Space Channel Trailer",
+   "published": "2026-12-18T20:25:18+00:00",
+   "len": null
+  },
+  {
+   "id": "FEGRL2JfOoo",
+   "title": "Decision Tree in Google Earth Engine: Hands-On Wetland Mapping (Exercise 1/3)",
+   "sub": "Build a decision tree in Google Earth Engine and map the Camargue wetland in the Rhône…",
+   "published": "2026-12-18T20:00:35+00:00",
+   "len": null
+  },
   {
    "id": "8x9jE1cGbZ8",
    "title": "K-Means Explained Simply",
