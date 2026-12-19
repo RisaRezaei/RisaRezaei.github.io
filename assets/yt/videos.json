@@ -1,7 +1,14 @@
 {
  "channel": "UCygxEgOUNR5GjXVA-mn8eaA",
- "checked": "2026-12-18T20:29:05Z",
+ "checked": "2026-12-19T19:46:30Z",
  "videos": [
+  {
+   "id": "Vhsda2TUmRs",
+   "title": "Is This the Strongest El Niño Ever? I Checked the Satellite Data",
+   "sub": "Is the 2026 El Niño the strongest ever?",
+   "published": "2026-12-19T18:01:28+00:00",
+   "len": null
+  },
   {
    "id": "FEGRL2JfOoo",
    "title": "Decision Tree in Google Earth Engine: Hands-On Wetland Mapping (Exercise 1/3)",
