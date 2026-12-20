@@ -108,10 +108,10 @@ jobs:
               return None
 
 
-          def thumb(vid):
-              """Save a 640x360 thumbnail once; True if it exists."""
+          def thumb(vid, refresh=False):
+              """Save a 640x360 thumbnail; with refresh, fetch it again so a thumbnail changed on YouTube is picked up."""
               path = 'assets/yt/%s-640.jpg' % vid
-              if os.path.exists(path):
+              if os.path.exists(path) and not refresh:
                   return True
               from PIL import Image
               for name in ('maxresdefault', 'hq720', 'sddefault', 'hqdefault'):
@@ -126,11 +126,15 @@ jobs:
                   if th < h:
                       top = (h - th) // 2
                       im = im.crop((0, top, w, top + th))
-                  im.resize((640, 360), Image.LANCZOS).save(path, 'JPEG', quality=84, optimize=True, progressive=True)
+                  buf = io.BytesIO()
+                  im.resize((640, 360), Image.LANCZOS).save(buf, 'JPEG', quality=84, optimize=True, progressive=True)
+                  if os.path.exists(path) and open(path, 'rb').read() == buf.getvalue():
+                      return True             # unchanged
+                  open(path, 'wb').write(buf.getvalue())
                   print('  thumbnail saved:', path, 'from', name)
                   return True
               print('  no thumbnail for', vid)
-              return False
+              return os.path.exists(path)
 
 
           def recent(published, days=7):
@@ -173,7 +177,7 @@ jobs:
                   if not ln and not offline and recent(pub):
                       ln = length(vid)
                   if not offline:
-                      thumb(vid)
+                      thumb(vid, refresh=recent(pub, days=30))   # a new video's thumbnail can still change
                   vids.append({'id': vid, 'title': head, 'sub': sub, 'published': pub, 'len': ln})
               # the feed holds only the 15 newest uploads, shorts and skipped videos included. A video already on the list that
               # has dropped out of the feed (older than everything still in it) stays; one missing from inside the feed's
