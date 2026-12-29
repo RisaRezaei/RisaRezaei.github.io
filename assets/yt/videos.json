@@ -1,7 +1,14 @@
 {
  "channel": "UCygxEgOUNR5GjXVA-mn8eaA",
- "checked": "2026-12-25T21:33:40Z",
+ "checked": "2026-12-29T20:26:13Z",
  "videos": [
+  {
+   "id": "LJd1XoPXb0E",
+   "title": "K-Means in Google Earth Engine: Hands-On Mapping Without Labels (Exercise 3/3)",
+   "sub": "Run K-means clustering in Google Earth Engine on real Sentinel-2 data of the Camargue…",
+   "published": "2026-12-29T19:00:10+00:00",
+   "len": null
+  },
   {
    "id": "DOSNlg_oTFg",
    "title": "Random Forest in Google Earth Engine: Hands-On, One Tree vs a Forest (Exercise 2/3)",
@@ -64,13 +71,6 @@
    "sub": "Floods across Iran, 6–8 November 2026",
    "published": "2026-11-09T20:53:33+00:00",
    "len": 137
-  },
-  {
-   "id": "rBgaC2yz1hw",
-   "title": "A wetland being dug out — 15 years of satellite images",
-   "sub": "Kiakalayeh wetland, Langarud",
-   "published": "2026-11-04T00:28:30+00:00",
-   "len": 63
   }
  ]
 }
